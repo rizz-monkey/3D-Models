@@ -15,9 +15,9 @@ button,select{font:inherit;background:#3b423b;color:inherit;border:1px solid #77
 <div id="p"><h1>8,8 cm Flak 41 (L/74)</h1>
 <button id="s">Pajzs elrejtése</button>
 <select id="c" aria-label="Festés">
-  <option value="#a58d55">Sötétsárga</option>
+  <option value="#8a6d42">Sivatagi barna RAL 8000</option>
   <option value="#53595b" selected>Páncélszürke</option>
-  <option value="#c9c9c0">Téli fehér</option>
+  <option value="#c9c9c0">Fehér álcafestés</option>
 </select>
 <label><span id="el">Emelés 15°</span><input id="e" type="range" min="-3" max="90" value="15"></label>
 <label><span id="tl">Oldalirány 0°</span><input id="t" type="range" min="-180" max="180" value="0"></label>
@@ -471,8 +471,9 @@ const prof=[
   [.074,5.76],[.096,5.79],[.096,5.94],[.045,5.94],[.045,5.42],[0,5.42]
 ];
 add(bar,latheGeo(prof,40),paint).rot[2]=-Math.PI/2;
-// 11 fehér győzelmi gyűrű a hosszú csövön
-for(let i=0;i<11;i++){const x=5.25-i*.09;add(bar,torusGeo(.082,.006,24,6),white,x,0,0).rotation=0;bar.ch[bar.ch.length-1].rot[1]=Math.PI/2}
+// 9 festett fehér kiválósági csík a hosszú csövön
+// 9 festett fehér kiválósági csík: csőre simuló festékréteg, nem 3D karika
+for(let i=0;i<9;i++){const x=5.25-i*.11,rB=.086-(x-.0275-4.26)*.008+.002,rM=.086-(x+.0275-4.26)*.008+.002;add(bar,cylGeo(rB,rM,.055,32,true),white,x,0,0).rot[2]=-Math.PI/2}
 // Vízszintes ékzár & töltőtálca (görgős lőszertöltő!)
 box(bar,.40,.38,.38,dark,-.66,0,0);box(bar,.16,.24,.45,steel,-.70,0,.02);
 cyl(bar,.095,.015,brass,-.87,0,0,'x');cyl(bar,.06,.02,dark,-.875,0,0,'x');

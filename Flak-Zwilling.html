@@ -22,9 +22,8 @@ button:hover,select:hover{border-color:#c7a94f}
 <div class="row">
   <select id="c" aria-label="Festés" style="flex:1">
     <option value="#53595b" selected>Páncélszürke</option>
-    <option value="#3f4345">Flak-torony sötétszürke</option>
-    <option value="#a58d55">Sötétsárga</option>
-    <option value="#c9c9c0">Téli fehér</option>
+    <option value="#8a6d42">Sivatagi barna RAL 8000</option>
+    <option value="#c9c9c0">Fehér álcafestés</option>
   </select>
 </div>
 <label><span id="el">Emelés 22°</span><input id="e" type="range" min="-3" max="88" value="22"></label>
@@ -484,7 +483,8 @@ const guns=[-GZ,GZ].map((gz,idx)=>{
   // Hátrasikló 128 mm-es cső
   const bar=node(g);
   add(bar,barrelGeo,paint).rot[2]=-Math.PI/2;
-  for(let i=0;i<7;i++){const x=5.95-i*.12;add(bar,torusGeo(.136+(6.45-x)*.014,.008,28,6),white,x,0,0).rot[1]=Math.PI/2}
+  // 9 festett fehér kiválósági csík csövenként: csőre simuló festékréteg, nem 3D karika
+for(let i=0;i<9;i++){const x=5.95-i*.14,rB=.162-(x-.035-3.84)*.014176+.0025,rM=.162-(x+.035-3.84)*.014176+.0025;add(bar,cylGeo(rB,rM,.07,36,true),white,x,0,0).rot[2]=-Math.PI/2}
   // Vízszintes ékzár
   box(bar,.54,.52,.52,dark,-.94,0,0);box(bar,.22,.33,.60,steel,-.98,0,idx?.03:-.03);
   cyl(bar,.125,.02,brass,-1.22,0,0,'x');cyl(bar,.08,.025,dark,-1.23,0,0,'x');
