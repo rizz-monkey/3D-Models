@@ -25,7 +25,8 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <b style="color:#c7a94f">Tervadatok - nem épült meg</b><br>
 Fő löveg: 2 x 280 mm SK C/34 L/54,5 hajóágyú (más tervekben SK C/28)<br>
 Hátsó tornyok modellen: 2 db Maus torony, egyenként 12,8 cm KwK 44 + 7,5 cm koaxiális<br>
-További terv fegyverzet: 128 mm ágyú, 8 x 20 mm Flak, 2 x 15 mm MG 151/15, MG34 géppuskák<br>
+Kis tornyok modellen: 4 db kerek torony, átmérő 2,0 m, egyenként 4 x 20 mm Flak 38, csőhossz 1,3 m (összesen 16 cső)<br>
+További terv fegyverzet: 128 mm ágyú, 2 x 15 mm MG 151/15, MG34 géppuskák<br>
 Tömeg terv: kb. 900-1000 t, becsült<br>
 Méretek terv: 35 m test, 39 m löveggel, 14 m széles, 11 m magas<br>
 Páncél terv: 150-360 mm másodlagos táblákban, bizonytalan<br>
@@ -74,8 +75,9 @@ const ground=M(root,plane(40,10),[0,0,0],[0,0,0],[1,1,1],{tex:grass,rough:1,meta
 const KZ=1,hl=add(body,N());hl.sz=KZ;
 /* páncéltest (1 egység = 3,5 m) */
 const sk=(x,w,z0,z1,b0,b1,t0,t1)=>M(hl,hexa([[x-w,b0,z0],[x+w,b0,z0],[x+w,b1,z1],[x-w,b1,z1],[x-w,t0,z0],[x+w,t0,z0],[x+w,t1,z1],[x-w,t1,z1]]));
-M(hl,slab([.85,.3,-4.6,4.3],[.85,1.46,-4.95,4.9]));M(hl,slab([2,1.44,-4.95,-.8],[2,1.75,-4.95,-.8]));M(hl,slab([2,1.44,-.8,3.7],[1.6,1.95,-.6,3.3]));
-M(hl,hexa([[-1.1,.9,3.6],[1.1,.9,3.6],[1.1,.7,5.1],[-1.1,.7,5.1],[-1.1,1.95,3.3],[1.1,1.95,3.3],[1.1,.95,5.1],[-1.1,.95,5.1]]));
+M(hl,slab([.85,.3,-4.6,4.3],[.85,1.46,-4.95,4.35]));M(hl,slab([2,1.44,-4.95,-.8],[2,1.75,-4.95,-.8]));M(hl,slab([2,1.44,-.8,3.7],[1.6,1.95,-.6,3.3]));
+/* homlokpáncél egy síkban az oldalsó fronttal, középső kitüremkedés nélkül */
+M(hl,hexa([[-1.16,.9,3.65],[1.16,.9,3.65],[1.16,.55,5],[-1.16,.55,5],[-1.16,1.95,3.65],[1.16,1.95,3.65],[1.16,1.05,5],[-1.16,1.05,5]]));
 const dome=lathe([[0,0],[.3,0],[.22,.16],[0,.19]],10,true),ring=lathe([[.2,0],[.3,0],[.3,.06],[.2,.06],[.2,0]],20);
 /* Maus torony pontosan a Maus_1_nwt6.html geometriájából (Maus méter / 3,5), löveg helyi +z irányba */
 function mausFrontGeo(){
@@ -136,8 +138,57 @@ mausTurret(x*1.35);
 for(const z of[-2.1,-2.75]){M(hl,ring,[x*.34,1.75,z],[-PI/2,0,0]);M(hl,cyl(.19,.05),[x*.34,1.77,z],[PI/2,0,0])}
 for(const z of[-1.35,-3.4]){M(hl,box(.6,.04,.45),[x*.85,1.77,z],undefined,K);for(let j=-3;j<4;j++)M(hl,box(.04,.04,.45),[x*.85+j*.085,1.8,z],undefined,ST)}
 for(const z of[1.2,2.4])M(hl,box(.06,.1,.3),[x*1.84,1.74,z],[0,0,x*.66],K);M(hl,cyl(.08,.1),[x*1.5,1.45,4.75],[-.5,0,0]);M(hl,box(.1,.18,.16),[x*.55,.75,5.05],undefined,ST)}
-for(const[x,z]of[[-1.45,-1.5],[1.45,-1.5],[-1.35,-2.6],[1.35,-2.6]]){M(hl,box(.75,.08,.75),[x,1.78,z]);M(hl,dome,[x,1.82,z],[-PI/2,0,0]);for(const d of[-.05,.05])M(hl,cyl(.014,.65,6),[x+d,2.02,z-.38],[.3,0,0],K)}
-M(hl,box(.5,.36,.45),[0,1.62,4.35],[.5,0,0]);M(hl,cyl(.08,.4),[0,1.65,4.7]);M(hl,cyl(.035,1.3,8),[0,1.65,5.4],undefined,ST);
+/* kis tornyok pontos méretarányban (1 egység = 3,5 m), kerek toronytesttel:
+   torony átmérő 2,0 m, magasság 1,09 m (Wirbelwind quad torony mérete),
+   fejenként 4 db 20 mm Flak 38, csőhossz 1,3 m (L/65), furat átmérő 20 mm,
+   külső csőátmérő 36-70 mm, lövegközéppontok 0,42 m x 0,30 m rácsban,
+   a csőből kb. 0,98 m áll ki a torony eleje elé, üreges csőtorkolattal */
+const smallBody=lathe([[0,0],[.257,0],[.286,.04],[.289,.13],[.275,.22],[.243,.285],[.17,.311],[0,.311]],36);
+const smallBarrel=lathe([[0,0],[.010,0],[.010,.07],[.0075,.12],[.0055,.30],[.0072,.325],[.0072,.371],[.00286,.371],[.00286,.30],[0,.30]],12);
+const smallBore=lathe([[.00286,.371],[.00286,.30],[0,.30]],12);
+for(const[x,z]of[[-1.45,-1.5],[1.45,-1.5],[-1.35,-2.6],[1.35,-2.6]]){
+M(hl,cyl(.30,.035,36),[x,1.765,z],[PI/2,0,0],ST);
+M(hl,smallBody,[x,1.78,z],[-PI/2,0,0]);
+M(hl,cyl(.09,.02,24),[x,2.095,z-.07],[PI/2,0,0]);
+M(hl,box(.05,.035,.05),[x,2.11,z+.10],undefined,ST);
+M(hl,cyl(.10,.025,28),[x,2.0,z+.255]);
+for(const dx of[-.06,.06])for(const dy of[-.043,.043]){
+M(hl,smallBarrel,[x+dx,2.0+dy,z+.18]);
+M(hl,smallBore,[x+dx,2.0+dy,z+.18],[0,0,0],[.02,.02,.02],{rough:1,metal:0})}}
+/* létra a test oldalán mindkét oldalon: függőleges szakasz a futómű fölött,
+   majd a döntött felső oldalt követve a fedélzetig, végig a felület előtt */
+for(const s of[-1,1]){
+for(const d of[-.09,.09]){
+M(hl,box(.035,1.04,.035),[s*2.13,1.09,.65+d],undefined,ST);
+M(hl,box(.035,.64,.035),[s*1.905,1.79,.65+d],[0,0,s*.82],ST)}
+for(let j=0;j<11;j++)M(hl,box(.03,.025,.18),[s*2.13,.64+j*.09,.65],undefined,ST);
+for(let j=0;j<5;j++){const t=.12+j*.19;M(hl,box(.03,.025,.18),[s*(2.13-.45*t),1.58+.42*t,.65],undefined,ST)}}
+/* 128 mm front löveg: kicsit félkör (íves tetejű) nyíláslemez a homlokpáncél síkjában,
+   a tank többi részével azonos festéssel, nem fekete, mantlet/ék/kocka nélkül */
+function archGeo(){const o=[],v=[0,.5547,-.832],n=[0,.832,.5547],C=[0,1.37,4.52];
+const pt=(a,b,t)=>[C[0]+a,C[1]+v[1]*b+n[1]*t,C[2]+v[2]*b+n[2]*t];
+const out=[[-.22,-.16],[.22,-.16],[.22,-.02]];
+for(let i=1;i<12;i++){const a=i/12*PI;out.push([.22*Math.cos(a),-.02+.28*Math.sin(a)])}
+out.push([-.22,-.02]);
+const F=.045,B=-.012,ctr=pt(0,-.02,F),sc=p=>[p[0]*.9,-.02+(p[1]+.02)*.86];
+for(let i=0;i<out.length;i++){const p=out[i],q=out[(i+1)%out.length];
+vert(o,ctr,n);vert(o,pt(...sc(p),F),n);vert(o,pt(...sc(q),F),n);
+const A=pt(...p,B),Bp=pt(...sc(p),F),Cq=pt(...sc(q),F),D=pt(...q,B);
+const rn=norm(cross(sub(Cq,A),sub(Bp,A)));
+vert(o,A,rn);vert(o,Cq,rn);vert(o,Bp,rn);vert(o,A,rn);vert(o,D,rn);vert(o,Cq,rn)}
+/* azonos festésű peremgyűrű az ív körül, hogy a félkör alak kirajzolódjon */
+const fp=out.map(sc),R=.02;
+const dia=(p,m)=>{const c=pt(p[0],p[1],F),o3=[m[0],v[1]*m[1],v[2]*m[1]];
+return[[1,0],[0,1],[-1,0],[0,-1]].map(([s,t])=>[c[0]+(o3[0]*s+n[0]*t)*R,c[1]+(o3[1]*s+n[1]*t)*R,c[2]+(o3[2]*s+n[2]*t)*R])};
+for(let i=0;i<fp.length;i++){const p=fp[i],q=fp[(i+1)%fp.length],d=[q[0]-p[0],q[1]-p[1]],l=Math.hypot(...d)||1,m=[d[1]/l,-d[0]/l];
+const P=dia(p,m),Q=dia(q,m);
+for(let k=0;k<4;k++){const a=P[k],b=P[(k+1)%4],c=Q[(k+1)%4],e=Q[k];
+const nn=norm(cross(sub(c,a),sub(b,a)));
+vert(o,a,nn);vert(o,b,nn);vert(o,c,nn);vert(o,a,nn);vert(o,c,nn);vert(o,e,nn);
+const rn2=nn.map(x=>-x);
+vert(o,a,rn2);vert(o,c,rn2);vert(o,b,rn2);vert(o,a,rn2);vert(o,e,rn2);vert(o,c,rn2)}}
+return geo(o)}
+M(hl,archGeo());M(hl,lathe([[0,0],[.075,0],[.075,.35],[.055,.42],[.042,1.45],[.05,1.5],[.05,1.58],[.026,1.58],[.026,1.30],[0,1.30]],20),[0,1.37,4.40]);M(hl,lathe([[.026,1.58],[.026,1.30],[0,1.30]],16),[0,1.37,4.40],[0,0,0],[.02,.02,.02],{rough:1,metal:0});
 // léptékfigura (kb. 1,8 m)
 const man=add(root,N(null,P,[2.8,0,3.2])),UN=hex('#14160e');for(const d of[-.035,.035])M(man,box(.045,.23,.05),[d,.115,0],undefined,UN);M(man,box(.13,.18,.08),[0,.32,0],undefined,UN);M(man,cyl(.042,.08,10),[0,.46,0],[PI/2,0,0],hex('#5a3a22'));for(const d of[-.085,.085])M(man,box(.03,.17,.04),[d,.31,0],undefined,UN);
 /* futómű */
@@ -164,7 +215,11 @@ M(tur,lathe([[0,0],[1.6,0],[1.6,.1],[0,.1]],40),[0,0,0],[-PI/2,0,0]);
 for(const x of[-1,1]){const R=(y,a)=>a.map(([u,z])=>[x*u,y,z]),o=[[0,1.6],[.95,1.6],[1.65,.75],[1.72,-.65],[1.45,-1.8],[0,-1.8]],A=R(.08,o),B=R(.55,o),C=R(1.05,[[0,.85],[.6,.85],[1.1,.35],[1.15,-.55],[.95,-1.45],[0,-1.45]]),F=[];
 for(let i=0;i<5;i++)F.push([A[i],A[i+1],B[i+1],B[i]],[B[i],B[i+1],C[i+1],C[i]]);F.push([...C.slice(0,3),[0,1.16,-.2]],[C[2],C[3],C[4],[0,1.16,-.2]],[C[4],C[5],[0,1.16,-.2]]);M(tur,sh(F));
 for(const L of[B,C])for(let i=0;i<5;i++)for(let j=1;j<6;j++){const t=j/6;M(tur,box(.04,.04,.04),L[i].map((v,k)=>v+(L[i+1][k]-v)*t),undefined,ST)}
-for(const d of[-.14,.14])M(tur,box(.03,.95,.03),[x*1.6,.56,-.55+d],[0,0,x*.3],ST);for(let j=0;j<6;j++)M(tur,box(.03,.025,.28),[x*(1.74-j*.05),.15+j*.17,-.55],undefined,ST);
+/* létra a torony oldalán: a toronyoldal profilját követi, végig a felület előtt, középen sem clippel bele */
+const ladX=y=>(y<=.55?1.715:1.715-(y-.55)*1.15)+.055;
+for(const d of[-.14,.14])for(const[y0,y1]of[[.08,.55],[.55,1.04]]){const dx=ladX(y1)-ladX(y0),dy=y1-y0;
+M(tur,box(.03,Math.hypot(dx,dy)+.04,.03),[x*(ladX(y0)+ladX(y1))/2,(y0+y1)/2,-.55+d],[0,0,x*Math.atan2(-dx,dy)],ST)}
+for(let j=0;j<6;j++){const y=.15+j*.17;M(tur,box(.03,.025,.28),[x*ladX(y),y,-.55],undefined,ST)}
 M(tur,cyl(.22,.06),[x*1.45,.78,-1.05],[0,PI/2,0],ST);M(tur,cyl(.08,.2),[x*.8,1.14,.2],[PI/2,0,0]);
 M(tur,plane(.22,.5),[x*1.74,.32,.1],[0,0,-x*PI/2],[1,1,1],{tex:decal,decal:x})}
 const gun=add(tur,N(null,P,[0,.46,1.45]));
