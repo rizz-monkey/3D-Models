@@ -51,7 +51,7 @@ function N(g,c,p=[0,0,0],r=[0,0,0],o={}){return{g,c,p,r,s:1,ch:[],vis:true,rough
 const add=(par,n)=>(par.ch.push(n),n),hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255);
 const P=hex('#4a5434'),K=hex('#1c1d1c'),ST=hex('#222321'),BR=hex('#b08a3c'),RU=hex('#5b4132');
 const M=(par,g,p,r,c=P,o)=>add(par,N(g,c,p,r,{paint:c===P,tex:c===P?wear:white,...o}));
-const root=N(),body=add(root,N()),fx=add(root,N());
+const root=N(),body=add(root,N(null,P,[0,-.1,0])),fx=add(root,N());
 const skyN=M(root,lathe(Array.from({length:13},(_,i)=>{const a=i/12*PI;return[Math.sin(a)*70,-Math.cos(a)*70]}),24),[0,0,0],[-PI/2,0,0],K,{mode:2,tex:sky,inside:1});
 const ground=M(root,plane(40,10),[0,0,0],[0,0,0],[1,1,1],{tex:grass,rough:1,metal:0,ground:1});
 const KZ=1,hl=add(body,N());hl.sz=KZ;
@@ -62,7 +62,7 @@ M(hl,slab([.98,.42,-3.9,3.15],[.98,1.18,-3.9,3.9]));M(hl,slab([1.62,1.18,-3.9,2.
 for(const x of[-1,1]){const l=(u,y,z)=>[x*u,y,z],n=l(1.62,1.02,3.9),J=l(1.62,1.6,2.78),T=l(1.62,2.52,1.18),C=l(1.62,2.52,.35),Q=l(1.62,1.52,1.65),R=l(1.62,1.52,-3.9),U=l(1.62,2.52,-3.9),n0=l(0,1.02,3.9),k0=l(0,1.6,2.78),t0=l(0,2.52,1.18),u0=l(0,2.52,-3.9);
 M(hl,sh([[n0,n,J,k0],[k0,J,T,t0],[J,Q,C,T],[n,Q,J],[Q,R,U,C],[t0,T,C,U,u0],[u0,U,R,l(0,1.52,-3.9)],[n,l(1.62,1.18,3.9),l(1.62,1.18,2.1),Q]]));
 // nagy dobozos sárvédő elöl és ötrészes kötény
-sk(x*1.34,.32,1.85,3.25,1.02,1.02,1.62,1.48);sk(x*1.34,.32,3.25,3.95,1.02,.9,1.48,1.14);
+sk(x*1.38,.36,1.85,3.3,1.02,1.02,1.64,1.52);sk(x*1.38,.36,3.3,4.14,1.02,.84,1.52,1.16);
 for(let i=0;i<5;i++){const z=-3.9+i*1.16;sk(x*1.66,.035,z,z+1.13,.86,i%2?.9:.82,1.54,1.54)}
 M(hl,box(.04,.04,3),[x*1.66,1.66,-1.1],undefined,K);
 M(hl,box(.06,.5,1.05),[x*1.66,2.08,-2.75],[0,0,x*.41],K,{metal:.6});for(let j=0;j<6;j++)M(hl,box(.11,.48,.07),[x*1.67,2.08,-3.18+j*.17],[0,0,x*.41],ST);
@@ -82,10 +82,10 @@ M(w,lathe([[0,-.24],[r*.82,-.24],[r*.82,-.2],[r,-.2],[r,.2],[r*.82,.2],[r*.72,.1
 M(w,lathe([[r*.98,.2],[r*.98,.215],[r*.84,.215]],20),[0,0,0],[0,x*PI/2,0],K);
 for(let i=0;i<6;i++){const a=i*PI/3;M(w,box(.05,.07,.07),[x*.2,Math.sin(a)*r*.5,Math.cos(a)*r*.5],undefined,ST)}
 if(teeth)for(let i=0;i<14;i++){const a=i*PI/7;M(w,box(.46,.09,.07),[0,Math.sin(a)*r*1.05,Math.cos(a)*r*1.05],[-a,0,0],ST)}}};
-for(let i=0;i<6;i++)wheel(-2.68+i*1.04,.55,.42,0,-.12);wheel(3.38,.75,.34,0,-.12);wheel(-3.48,.75,.37,1,-.12);;
+for(let i=0;i<6;i++)wheel(-2.68+i*1.04,.55,.42,0,-.12);wheel(3.56,.72,.35,1,-.12);wheel(-3.48,.75,.37,1,-.12);;
 /* lánctalp: ívhossz szerinti LUT */
 const path=[[-2.68,.09],[2.52,.09]],arc=(z,y,r,a,b)=>{for(let i=0;i<=10;i++){const t=(a+(b-a)*i/10)*PI/180;path.push([z+r*Math.cos(t),y+r*Math.sin(t)])}};
-arc(3.38,.75,.41,-60,90);path.push([2.52,1.02],[1.48,.96],[.44,1.02],[-.6,.96],[-1.64,1.02],[-2.68,1.02]);arc(-3.48,.75,.43,90,240);path.push(path[0]);
+arc(3.56,.72,.43,-62,90);path.push([2.52,1.02],[1.48,.96],[.44,1.02],[-.6,.96],[-1.64,1.02],[-2.68,1.02]);arc(-3.48,.75,.43,90,240);path.push(path[0]);
 const L=[0];for(let i=1;i<path.length;i++)L.push(L[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
 const len=L[L.length-1],nl=Math.floor(len/.17),links=[];
 function at(s){s=((s%len)+len)%len;let i=1;while(L[i]<s)i++;const a=path[i-1],b=path[i],t=(s-L[i-1])/(L[i]-L[i-1]||1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(a[1]-b[1],b[0]-a[0])]}
@@ -95,7 +95,8 @@ function sq(S){const o=[],Q=(s,i)=>{const t=i/32*2*PI,c=Math.cos(t),q=Math.sin(t
 for(let k=0;k<S.length-1;k++)for(let i=0;i<32;i++){const a=Q(S[k],i),b=Q(S[k],i+1),c=Q(S[k+1],i+1),d=Q(S[k+1],i);tri(a,b,c);tri(a,c,d)}
 const l=S[S.length-1];for(let i=0;i<32;i++)tri([0,0,l[0]],Q(l,i),Q(l,i+1));return geo(o)}
 const tur=add(body,N(null,P,[0,1.9,1.68])),gun=add(tur,N(null,P));
-M(gun,lathe([[0,-.28],[.56,-.28],[.58,.05],[.5,.38],[.34,.58],[0,.62]],28),[0,0,.16]);M(gun,lathe([[.34,.42],[.3,.88],[.21,.94],[0,.94]],22),[0,0,.16]);
+M(tur,hexa([[-.6,.34,-.62],[.6,.34,-.62],[.52,.4,.3],[-.52,.4,.3],[-.6,.66,-.62],[.6,.66,-.62],[.5,.6,.3],[-.5,.6,.3]]));
+M(gun,lathe([[0,-.3],[.6,-.3],[.62,.02],[.54,.36],[.37,.56],[0,.6]],28),[0,0,.08]);M(gun,lathe([[.37,.38],[.32,.84],[.21,.92],[0,.92]],22),[0,0,.08]);
 const barrels=[add(gun,N(null,P,[0,0,.45]))].map(b=>{
 M(b,lathe([[0,0],[.18,0],[.18,.55],[.14,.65],[.125,2],[.155,2.05],[.155,2.35],[.11,2.4],[.095,4.2],[.125,4.22],[.125,4.34],[0,4.34]],20));
 for(const z of[2.52,2.78,3.04])M(b,lathe([[.105,0],[.126,0],[.12,.13],[.1,.13]],20),[0,0,z],undefined,[.92,.92,.88]);
