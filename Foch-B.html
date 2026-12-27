@@ -91,18 +91,26 @@ const len=L[L.length-1],nl=Math.floor(len/.17),links=[];
 function at(s){s=((s%len)+len)%len;let i=1;while(L[i]<s)i++;const a=path[i-1],b=path[i],t=(s-L[i-1])/(L[i]-L[i-1]||1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(a[1]-b[1],b[0]-a[0])]}
 for(const x of[-1.33,1.33])for(let i=0;i<nl;i++){const l=add(root,N(null,K,[x,0,0]));M(l,box(.64,.07,.14),[0,0,0],undefined,hex('#0d0c0a'),{metal:.7,rough:.5});M(l,box(.65,.04,.05),[0,-.05,0],undefined,K);M(l,box(.07,.1,.07),[0,.07,0],undefined,ST);links.push([l,i*len/nl])}
 /* löveg */
-function sq(S){const o=[],Q=(s,i)=>{const t=i/32*2*PI,c=Math.cos(t),q=Math.sin(t);return[s[1]*Math.sign(c)*Math.abs(c)**.35,s[2]*Math.sign(q)*Math.abs(q)**.35,s[0]]},tri=(a,b,c)=>{const n=norm(cross(sub(b,a),sub(c,a)));vert(o,a,n);vert(o,b,n);vert(o,c,n)};
+function sq(S){const o=[],Q=(s,i)=>{const t=i/32*2*PI,c=Math.cos(t),q=Math.sin(t);return[s[1]*Math.sign(c)*Math.abs(c)**.35,(s[3]||0)+s[2]*Math.sign(q)*Math.abs(q)**.35,s[0]]},tri=(a,b,c)=>{const n=norm(cross(sub(b,a),sub(c,a)));vert(o,a,n);vert(o,b,n);vert(o,c,n)};
 for(let k=0;k<S.length-1;k++)for(let i=0;i<32;i++){const a=Q(S[k],i),b=Q(S[k],i+1),c=Q(S[k+1],i+1),d=Q(S[k+1],i);tri(a,b,c);tri(a,c,d)}
-const l=S[S.length-1];for(let i=0;i<32;i++)tri([0,0,l[0]],Q(l,i),Q(l,i+1));return geo(o)}
+const l=S[S.length-1];for(let i=0;i<32;i++)tri([0,l[3]||0,l[0]],Q(l,i),Q(l,i+1));return geo(o)}
 const tur=add(body,N(null,P,[0,1.9,1.68])),gun=add(tur,N(null,P));
 /* egy darabból öntött gallér: a felső lemez ívesen, varrat és
-   lépcső nélkül olvad a gömb lövegpajzsba (seamless cast blend) */
-M(tur,sq([[-1.08,.88,.33],[-.78,.82,.37],[-.42,.74,.40],[-.05,.66,.42],[.3,.57,.40],[.58,.45,.34],[.74,.36,.27]]),[0,.22,0]);
-M(gun,lathe([[0,-.42],[.36,-.41],[.54,-.3],[.61,-.1],[.62,.08],[.57,.28],[.47,.44],[.34,.55],[0,.58]],32),[0,0,.08]);M(gun,lathe([[.37,.38],[.32,.84],[.21,.92],[0,.92]],22),[0,0,.08]);
+   lépcső nélkül olvad a kicsi kerek lövegpajzsba, nagy gömb nélkül (seamless cast blend) */
+M(tur,sq([[-1.08,.88,.33,.22],[-.78,.82,.37,.22],[-.42,.74,.40,.21],[-.05,.66,.42,.19],[.3,.57,.41,.15],[.58,.46,.37,.09],[.78,.36,.31,.02],[.95,.26,.24,-.04]]));
+M(gun,lathe([[.37,.38],[.32,.84],[.21,.92],[0,.92]],22),[0,0,.2]); /* lekerekített lövegpajzs kicsit előrébb kihúzva */
 const barrels=[add(gun,N(null,P,[0,0,.45]))].map(b=>{
 M(b,lathe([[0,0],[.18,0],[.18,.55],[.14,.65],[.125,2],[.155,2.05],[.155,2.35],[.11,2.4],[.095,4.2],[.125,4.22],[.125,4.34],[0,4.34]],20));
 for(const z of[2.52,2.78,3.04])M(b,lathe([[.105,0],[.126,0],[.12,.13],[.1,.13]],20),[0,0,z],undefined,[.92,.92,.88]);
-M(b,box(.48,.27,.42),[0,0,4.52]);for(const d of[-.245,.245])M(b,box(.02,.15,.26),[d,0,4.52],undefined,K);M(b,cyl(.085,.02),[0,0,4.74],undefined,[.02,.02,.02],{rough:1,metal:0});
+/* muzzle kicsit V alakban szűkül előre, nem full kocka, középső válaszvonal nélkül.
+   Valódi üreges kamra: felső/alsó lemez és szegmentált oldalfalak,
+   mindkét oldalon átmenő nyílás, sötét belső csővel, fekete tömés nélkül */
+for(const d of[-1,1]){
+M(b,hexa([[-.24,d*.09,4.31],[.24,d*.09,4.31],[.19,d*.09,4.73],[-.19,d*.09,4.73],[-.24,d*.135,4.31],[.24,d*.135,4.31],[.19,d*.135,4.73],[-.19,d*.135,4.73]]));
+M(b,hexa([[d*.19,-.09,4.31],[d*.24,-.09,4.31],[d*.228,-.09,4.42],[d*.185,-.09,4.42],[d*.19,.09,4.31],[d*.24,.09,4.31],[d*.228,.09,4.42],[d*.185,.09,4.42]]));
+M(b,hexa([[d*.165,-.09,4.62],[d*.212,-.09,4.62],[d*.19,-.09,4.73],[d*.145,-.09,4.73],[d*.165,.09,4.62],[d*.212,.09,4.62],[d*.19,.09,4.73],[d*.145,.09,4.73]]));
+}
+M(b,lathe([[.11,4.28],[.11,4.75],[.085,4.75],[.085,4.45]],22),[0,0,0],undefined,[.03,.03,.03],{rough:1,metal:0});
 const f=add(b,N(null,P,[0,0,4.8]));f.vis=false;const fl={mode:1,a:.75,tex:white};
 M(f,lathe([[0,0],[.18,.05],[.45,.6],[0,2]],12),[0,0,0],[0,0,0],[1,.55,.15],fl);for(const d of[-1,1])M(f,lathe([[0,0],[.2,.4],[0,1.2]],8),[0,0,-.3],[0,d*PI/2,0],[1,.7,.3],fl);
 return{b,f,t:9}});
