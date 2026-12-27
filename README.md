@@ -2,7 +2,7 @@
 
 A collection of self-contained single-file HTML 3D models. Each model is 100% offline and portable: no external scripts, no CDN, no network requests. Just open the HTML file in any browser.
 
-**Models in the collection: 22**
+**Models in the collection: 23**
 
 ## Download all models (zip)
 
@@ -36,3 +36,4 @@ The zip is rebuilt and the release is updated automatically by GitHub Actions on
 | Object 268 Version 4 | [Object-268-Version-4.html](Object-268-Version-4.html) |
 | Landkreuzer P.1000 Ratte | [Landkreuzer-P1000-Ratte.html](Landkreuzer-P1000-Ratte.html) |
 | AMX 50 Foch B | [Foch-B.html](Foch-B.html) |
+| T-34 | [T-34.html](T-34.html) |
