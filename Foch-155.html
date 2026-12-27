@@ -111,7 +111,6 @@ M(tur,sq([[-1.08,.90,.35,.22],[-.78,.84,.39,.22],[-.42,.76,.42,.21],[-.05,.68,.4
 M(gun,lathe([[.4,.4],[.35,.86],[.25,.94],[0,.94]],22),[0,0,.2]); /* lekerekített lövegpajzs kicsit előrébb kihúzva */
 const barrels=[add(gun,N(null,P,[0,0,.45]))].map(b=>{
 M(b,lathe([[0,0],[.23,0],[.23,.55],[.185,.68],[.165,2],[.20,2.05],[.20,2.35],[.145,2.42],[.125,4.15],[.16,4.18],[.16,4.32],[0,4.32]],22));
-for(const z of[2.52,2.78,3.04])M(b,lathe([[.135,0],[.16,0],[.155,.13],[.13,.13]],22),[0,0,z],undefined,[.92,.92,.88]);
 /* jellegzetes szogletes csoszajfek: ket oldalkamra, ureges furrat */
 /* muzzle kicsit V alakban szűkül előre, középső válaszvonal nélkül,
    oldalanként két lyuk/nyílás csak a Foch 155-ön */

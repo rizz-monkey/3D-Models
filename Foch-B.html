@@ -101,7 +101,6 @@ M(tur,sq([[-1.08,.88,.33,.22],[-.78,.82,.37,.22],[-.42,.74,.40,.21],[-.05,.66,.4
 M(gun,lathe([[.37,.38],[.32,.84],[.21,.92],[0,.92]],22),[0,0,.2]); /* lekerekített lövegpajzs kicsit előrébb kihúzva */
 const barrels=[add(gun,N(null,P,[0,0,.45]))].map(b=>{
 M(b,lathe([[0,0],[.18,0],[.18,.55],[.14,.65],[.125,2],[.155,2.05],[.155,2.35],[.11,2.4],[.095,4.2],[.125,4.22],[.125,4.34],[0,4.34]],20));
-for(const z of[2.52,2.78,3.04])M(b,lathe([[.105,0],[.126,0],[.12,.13],[.1,.13]],20),[0,0,z],undefined,[.92,.92,.88]);
 /* muzzle kicsit V alakban szűkül előre, nem full kocka, középső válaszvonal nélkül.
    Valódi üreges kamra: felső/alsó lemez és szegmentált oldalfalak,
    mindkét oldalon átmenő nyílás, sötét belső csővel, fekete tömés nélkül */
