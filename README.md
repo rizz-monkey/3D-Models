@@ -2,7 +2,7 @@
 
 A collection of self-contained single-file HTML 3D models. Each model is 100% offline and portable: no external scripts, no CDN, no network requests. Just open the HTML file in any browser.
 
-**Models in the collection: 26**
+**Models in the collection: 27**
 
 ## Download all models (zip)
 
@@ -40,3 +40,4 @@ The zip is rebuilt and the release is updated automatically by GitHub Actions on
 | FV4005 Stage II | [FV4005.html](FV4005.html) |
 | T-34 | [T-34.html](T-34.html) |
 | T26E4 Super Pershing | [T26E4-Super-Pershing.html](T26E4-Super-Pershing.html) |
+| M4A3E8 Sherman | [M4A3E8-Sherman.html](M4A3E8-Sherman.html) |
