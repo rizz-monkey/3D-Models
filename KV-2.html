@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html lang="hu"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KV-2 (152 mm M-10)</title>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#9fb4c2;font:13px Bahnschrift,"DIN Alternate",system-ui,sans-serif}
 canvas{display:block;width:100%;height:100%;touch-action:none}
-#p{position:fixed;left:10px;right:10px;bottom:10px;max-width:340px;background:#202421e8;color:#e6e1cf;padding:10px 12px;border:1px solid #77745f}
+#p{position:fixed;left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom));max-width:340px;background:rgba(32,36,33,.72);color:#e6e1cf;padding:8px 10px;border:1px solid #77745f;max-height:55vh;overflow:auto}
+#p.closed #body{display:none}
+#hd{cursor:pointer;user-select:none}
 h1{font-size:17px;margin:0 0 6px}
 label{display:flex;gap:8px;align-items:center;margin:4px 0}
 label span{width:128px}input{flex:1;accent-color:#c7a94f}
 select{flex:1;min-width:0;font:inherit;background:#3b423b;color:inherit;border:1px solid #77745f;padding:6px 10px;margin:2px 0 4px;width:100%}
-#f{display:block;width:100%;margin-top:22px;padding:14px;font:inherit;font-size:17px;color:inherit;background:#8a3b25;border:1px solid #77745f;touch-action:manipulation;cursor:pointer}
+#f{display:block;width:100%;margin-top:8px;padding:12px;font:inherit;font-size:17px;color:inherit;background:#8a3b25;border:1px solid #77745f;touch-action:manipulation;cursor:pointer}
 </style></head><body>
-<div id="p"><h1>KV-2 (MT-2 / 152 mm M-10)</h1>
+<div id="p" class="closed"><h1 id="hd">▸ KV-2 (MT-2 / 152 mm M-10)</h1><div id="body">
 <div style="display:flex;gap:6px">
   <select id="c" aria-label="Festés">
     <option value="#4f5b3c" selected>4BO Szovjet zöld</option>
@@ -28,7 +30,7 @@ select{flex:1;min-width:0;font:inherit;background:#3b423b;color:inherit;border:1
 <label><span id="tl">Torony 0°</span><input id="t" type="range" min="-180" max="180" value="0"></label>
 <label><span id="el">Ágyú emelés 3°</span><input id="e" type="range" min="-7" max="12" value="3"></label>
 <label><span id="sl">Sebesség 0 km/h</span><input id="v" type="range" min="0" max="35" value="0"></label>
-<button id="f">Tűz! (152 mm)</button></div>
+</div><button id="f">Tűz! (152 mm)</button></div>
 <canvas id="cv"></canvas>
 
 <script>
@@ -458,7 +460,7 @@ for(const s of[-1,1]){
   cyl(hull,.07,.32,rust,-2.90,1.44,s*.46,'x');
   cyl(hull,.078,.16,rust,-3.06,1.48,s*.46,'x').rot[2]=.4;
 }
-cyl(hull,.045,.10,dark,-2.65,1.50,1.02);rod(hull,[-2.65,1.52,1.02],[-2.68,3.45,1.02],.01,steel); // Antenna
+cyl(hull,.045,.10,dark,-2.65,1.50,1.02);rod(hull,[-2.65,1.52,1.02],[-2.67,2.55,1.02],.01,steel); // Antenna
 
 // Külső sárvédők + 7 háromszögkonzol + külső szerszámosládák + 2 vontatókábel
 for(const s of[-1,1]){
@@ -467,8 +469,8 @@ for(const s of[-1,1]){
   box(hull,.44,.03,.72,paintSmooth,-3.36,1.06,s*1.42).rot[2]=.35;
   for(let i=0;i<7;i++)box(hull,.04,.15,.54,paintSmooth,-2.5+i*.82,1.07,s*1.32);
   // Külső szerszámosládák (WoT KV-2 elrendezés)
-  box(hull,.92,.24,.40,paintSmooth,.68,1.28,s*1.44);
-  box(hull,.92,.24,.40,paintSmooth,-1.28,1.28,s*1.44);
+  box(hull,.92,.13,.40,paintSmooth,.68,1.22,s*1.44);
+  box(hull,.92,.13,.40,paintSmooth,-1.28,1.22,s*1.44);
   // Pótlánctagok az első sárvédőkön
   for(let i=0;i<3;i++)box(hull,.14,.05,.62,trk,1.65+i*.17,1.19,s*1.42);
   // Vontatókábelek
@@ -570,39 +572,55 @@ function tracks(){
 tracks();
 
 // 3. WoT MT-2 (mod. 1940) torony: alacsonyan ülő, 2,74 m hosszú, masszív „hűtőszekrény”
-const tur=node(tank);tur.pos=[.24,1.48,0];
-cyl(tur,.88,.06,dark,0,.03,0,'y',.88,32);
+const tur=node(tank);tur.pos=[.52,1.55,0];
+// Toronygyűrű a toronnyal egybeépítve: alacsony, vékony gyűrű, azonos festés,
+// teteje a toronytestbe fut, alja a test 1,48 m-es fedélzetére ül (1,475..1,625),
+// a torony nem lebeg; rés csak a gyűrű mögött, a hátul túlnyúló toronyrész alatt marad
+cyl(tur,.86,.15,paint,0,0,0,'y',.86,32);
 
-// Teljes aljú fő toronytest (x = -1.58 .. +1.06, alja végig 0.06m-en a motortér felett!)
-add(tur,hexaGeo([-1.58,.06,-.88],[-1.58,.06,.88],[1.06,.06,.93],[1.06,.06,-.93],[-1.58,1.68,-.80],[-1.58,1.68,.80],[1.04,1.70,.85],[1.04,1.70,-.85]),paint);
+// Fő toronytest hátsó doboza (x = -1.58 .. +0.58), alja a fedélzet fölött, hátul rés látszik
+add(tur,hexaGeo([-1.58,.06,-.88],[-1.58,.06,.88],[.58,.06,.90],[.58,.06,-.90],[-1.58,1.68,-.80],[-1.58,1.68,.80],[.48,1.68,.84],[.48,1.68,-.84]),paint);
+// Elülső toronyrész rombuszos oldalpofákkal: oldalai előre befelé dőlnek, felül és alul letörve,
+// így a torony oldala nem egyetlen sík lap, mindkét oldalon külön ferde rombuszfelület látszik
+add(tur,hexaGeo([.58,.06,-.90],[.58,.06,.90],[1.06,.12,.64],[1.06,.12,-.64],[.48,1.68,-.84],[.48,1.68,.84],[1.06,1.54,.60],[1.06,1.54,-.60]),paint);
+// Rombuszpofa élei mindkét oldalon, hogy a ferde felület körvonala olvasható legyen
+for(const s of[-1,1]){
+  rod(tur,[.58,.08,s*.91],[1.06,.14,s*.65],.020,paint);
+  rod(tur,[.48,1.66,s*.85],[1.06,1.52,s*.61],.020,paint);
+  rod(tur,[1.06,.14,s*.65],[1.06,1.52,s*.61],.018,paint);
+}
+// Válaszvonal + háromszög alakú, felfelé ívelő elülső oldallemez mindkét oldalon (fotó szerint):
+// függőleges varrat a torony oldalán, onnan íves él fut fel előre a lövegpajzs felé,
+// alul ferde él zárja háromszöggé a pofalemezt
+for(const s of[-1,1]){
+  const z0=s*.905,z1=s*.80,z2=s*.66;
+  rod(tur,[.58,.10,z0],[.58,1.66,s*.855],.016,dark);
+  rod(tur,[.58,1.66,s*.855],[.78,1.63,z1],.016,dark);
+  rod(tur,[.78,1.63,z1],[.96,1.50,s*.70],.016,dark);
+  rod(tur,[.96,1.50,s*.70],[1.06,1.28,z2],.016,dark);
+  rod(tur,[1.06,1.28,z2],[1.06,.42,z2],.014,dark);
+  rod(tur,[1.06,.42,z2],[.86,.22,s*.78],.016,dark);
+  rod(tur,[.86,.22,s*.78],[.58,.10,z0],.016,dark);
+}
 // Hátsó letört sarokzárás (x = -1.70 .. -1.58)
 add(tur,hexaGeo([-1.70,.24,-.78],[-1.70,.24,.78],[-1.58,.06,.88],[-1.58,.06,-.88],[-1.68,1.66,-.70],[-1.68,1.66,.70],[-1.58,1.68,.80],[-1.58,1.68,-.80]),paint);
 
 // Torony-sarok merevítők, csavarok, kémlelőnyílások, esővédő peremek, kapaszkodók, létra
 for(const s of[-1,1]){
   // Elülső és hátsó függőleges csavarozott élpántok
-  box(tur,.08,1.62,.08,paintSmooth,1.04,.88,s*.88).rot[0]=-s*.045;
+  const fc=box(tur,.07,1.66,.07,paintSmooth,.55,.87,s*.90);fc.rot[0]=-s*.04;fc.rot[2]=.03;
   box(tur,.08,1.44,.08,paintSmooth,-1.64,.95,s*.79).rot[0]=-s*.045;
-  for(let y=.18;y<1.64;y+=.21){cyl(tur,.018,.03,dark,1.07,y,s*.88,'x',.018,6);cyl(tur,.018,.03,dark,-1.67,y,s*.78,'x',.018,6)}
+  for(let y=.18;y<1.64;y+=.21){cyl(tur,.018,.03,dark,.60,y,s*.90,'z',.018,6);cyl(tur,.018,.03,dark,-1.67,y,s*.78,'x',.018,6)}
   // Elülső tető esővédő perem & kémlelőnyílások
-  box(tur,.22,.06,.05,dark,.50,1.12,s*.88);box(tur,.26,.03,.07,paintSmooth,.50,1.16,s*.89);
+  box(tur,.22,.06,.05,dark,.22,1.12,s*.89);box(tur,.26,.03,.07,paintSmooth,.22,1.16,s*.90);
   box(tur,.20,.06,.05,dark,-.22,1.12,s*.87);box(tur,.24,.03,.07,paintSmooth,-.22,1.16,s*.88);
   // Kerek dugózott pisztolylőrések
   cyl(tur,.055,.04,dark,.15,.88,s*.88,'z');
-  // Mászólétra a torony oldalán hátul + felső kapaszkodókorlát
-  for(let r=0;r<4;r++)rod(tur,[-1.30,.36+r*.34,s*.89],[-.96,.36+r*.34,s*.89],.014,steel);
-  rod(tur,[-1.40,1.52,s*.86],[.85,1.52,s*.88],.013,steel);
+  // Két vízszintes kapaszkodó a torony oldalán (referenciák szerint, létra nélkül)
+  for(const hy of[1.18,.72]){rod(tur,[-.55,hy,s*.94],[-.18,hy,s*.94],.016,steel);rod(tur,[-.55,hy,s*.87],[-.55,hy,s*.94],.014,steel);rod(tur,[-.18,hy,s*.87],[-.18,hy,s*.94],.014,steel)}
 }
 // Elülső tető-szemöldök / merevítő léc
-box(tur,.09,.06,1.72,paintSmooth,1.06,1.67,0);
-
-// Vörös csillag mindkét toronyoldalon
-const starMat=Mat('#ffffff',0,.6,starDecalTex());
-for(const s of[-1,1]){
-  const q=s>0?quadInfo([-1.58,.06,.88],[-1.58,1.68,.80],[1.04,1.70,.85],[1.06,.06,.93]):quadInfo([1.06,.06,-.93],[1.04,1.70,-.85],[-1.58,1.68,-.80],[-1.58,.06,-.88]);
-  const d=add(tur,planeGeo(.68,.68),starMat,0,0,0,decalList);d.shadow=false;
-  orientFace(d,V3.add([-.08,.76,s*.89],V3.scale(q.n,.012)),q.n);
-}
+box(tur,.09,.06,1.70,paintSmooth,.50,1.67,0);
 
 // Hátsó DT géppuska-gömbpajzs + nagy szegecselt hátsó búvónyílás
 add(tur,sphereGeo(.12,14,10),dark,-1.69,1.04,0);cyl(tur,.018,.34,dark,-1.87,1.04,0,'x');
@@ -613,28 +631,39 @@ box(tur,.06,.56,.46,paintSmooth,-1.69,1.04,.42);
 for(const s of[-1,1]){cyl(tur,.29,.06,paintSmooth,-.38,1.72,s*.42);add(tur,torusGeo(.29,.02,24,8),dark,-.38,1.75,s*.42).rot[0]=Math.PI/2}
 cyl(tur,.11,.17,dark,.42,1.78,-.42);
 cyl(tur,.15,.08,dark,-1.08,1.71,0);
-for(const x of[-1.42,.86])for(const s of[-1,1])add(tur,torusGeo(.045,.014,12,6),steel,x,1.72,s*.68);
+for(const x of[-1.42,.36])for(const s of[-1,1])add(tur,torusGeo(.045,.014,12,6),steel,x,1.72,s*.68);
 
 // 4. Hatalmas 152 mm M-10 tarack + autentikus csavarozott MT-2 lövegpajzs (középvonal fölött!)
-const elev=node(tur);elev.pos=[1.05,.96,0];
-// Belső ívelt öntött rotorpajzs
-cyl(elev,.36,.92,paintSmooth,0,0,0,'z',.36,28);
-// Külső szegecselt sík lövegpajzs (ikonikus WoT KV-2 előnézet!)
-box(elev,.20,.82,.82,paint,.19,0,0);
-for(let y=-.32;y<=.32;y+=.16)for(const s of[-1,1])cyl(elev,.02,.04,dark,.30,y,s*.35,'x',.02,6);
-// Vaskos szimmetrikus bölcső/hátrasikló-henger burkolat
-cyl(elev,.23,.50,paintSmooth,.32,0,0,'x',.20,26);
-// Párhuzamosított DT (+Z) és irányzó távcső (-Z)
-cyl(elev,.018,.32,dark,.34,.06,.34,'x');
-cyl(elev,.03,.06,bore,.28,.08,-.32,'x');
+const elev=node(tur);elev.pos=[1.02,.94,0];
+// Félköríves öntött lövegpajzs-ház: nem fedi az egész toronyhomlokot, magassága a torony
+// kb. kétharmada, felül a tető, alul a torony alsó homloklemeze szabadon látszik mellette.
+// Oldalról D alakú félkörív, peremén körbefutó öntvénykarima mindkét oldalon.
+const mantletHousing=cyl(elev,.52,.94,paint,.10,-.02,0,'z',.52,40);
+mantletHousing.scale=[.80,1,1];
+for(const s of[-1,1]){
+  const rim=add(elev,torusGeo(.50,.032,40,8),paintSmooth,.10,-.02,s*.47);
+  rim.scale=[.80,1,1];
+  for(let i=0;i<10;i++){const a=-1.25+i*.28;cyl(elev,.020,.035,dark,.10+Math.cos(a)*.40,-.02+Math.sin(a)*.50,s*.49,'z',.020,6)}
+}
+// Hosszabb téglalap alakú lövegpajzs a félköríves ház előtt, alsó éle letörve,
+// ebből lép ki a cső (referenciafotók szerinti kétlépcsős pajzs)
+add(elev,hexaGeo([.40,-.27,-.30],[.40,-.27,.30],[.76,-.19,.26],[.76,-.19,-.26],[.40,.27,-.30],[.40,.27,.30],[.76,.24,.26],[.76,.24,-.26]),paint);
+// Csavarok a téglalap pajzs elülső lapjának peremén
+for(const y of[-.12,.02,.15])for(const s of[-1,1])cyl(elev,.015,.03,dark,.77,y,s*.20,'x',.015,6);
+for(const z of[-.12,0,.12]){cyl(elev,.015,.03,dark,.77,.19,z,'x',.015,6);cyl(elev,.015,.03,dark,.77,-.14,z,'x',.015,6)}
+// Rövid csőgallér a pajzs homlokán
+cyl(elev,.19,.14,paint,.78,0,0,'x',.175,26);
+// Párhuzamosított DT (+Z) és irányzó távcső (-Z) a pajzs homlokán
+cyl(elev,.016,.16,dark,.78,.08,.20,'x');
+cyl(elev,.026,.05,bore,.77,.10,-.20,'x');
 
 const bar=node(elev);
 // 152 mm M-10T vastag cső + öblös torkolatgyűrű + hatalmas sötét 152 mm-es furat
-const pr=[[0,.32],[.175,.32],[.175,.95],[.148,.99],[.146,1.52],[.134,1.55],[.124,2.14],[.144,2.16],[.144,2.30],[.084,2.30],[.084,1.72],[0,1.72]];
+const pr=[[0,.32],[.185,.32],[.185,.92],[.155,.96],[.152,1.42],[.140,1.45],[.130,1.98],[.150,2.00],[.150,2.14],[.084,2.14],[.084,1.60],[0,1.60]];
 add(bar,latheGeo(pr,36),paintSmooth).rot[2]=-Math.PI/2;
 
 // 152 mm-es torkolattűz (csőszájfék nélküli hatalmas előrecsapó tűzgömb!)
-const flash=node(bar);flash.pos=[2.32,0,0];flash.vis=false;
+const flash=node(bar);flash.pos=[2.16,0,0];flash.vis=false;
 const flMat=Mat('#ffc55a',0,1,null,{unlit:1,alpha:.92,additive:1,fog:0});
 const fMainG=cylGeo(.46,0,2.45,14,true),fCoreG=sphereGeo(.40,14,10);
 const fm=add(flash,fMainG,flMat,1.2,0,0,addList);fm.rot[2]=-Math.PI/2;fm.shadow=false;
@@ -648,7 +677,7 @@ function puff(p,v,col,size,life,grow,op){
   puffs.push({o,v,size,life,grow,op,age:0});
 }
 
-const $=id=>document.getElementById(id);let shot=9,flPos=[0,0,0],flInt=0;
+const $=id=>document.getElementById(id);$('hd').onclick=()=>{const p=$('p');p.classList.toggle('closed');$('hd').textContent=(p.classList.contains('closed')?'▸ ':'▾ ')+'KV-2 (MT-2 / 152 mm M-10)'};let shot=9,flPos=[0,0,0],flInt=0;
 $('f').onclick=()=>{
   if(shot<2)return;shot=0;
   const p=M4.mulVec4(bar.world,[2.48,0,0,1]);
