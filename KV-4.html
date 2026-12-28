@@ -106,6 +106,11 @@ function prism(par,y0,y1,k0,k1,T=PL){const n=N(par,null,null);for(let i=1;i<4;i+
 const tur=N(body,null,null,[0,1.95,1]);
 N(tur,cyl(1.1,.14,32),P,[0,.02,0]);
 prism(tur,0,.24,.93,1);prism(tur,.24,1.26,1,.97);prism(tur,1.26,1.33,1,1);
+// vörös csillag fehér szegéllyel a torony mindkét oldalán, a hátsó oldalfelületre simulva
+function starGeo(s,r){const a=[],pt=i=>{const t=i*Math.PI/5,q=i%2?r*.42:r;return[0,Math.cos(t)*q,Math.sin(t)*q]};
+for(let i=0;i<10;i++)for(const q of[[0,0,0],pt(i),pt(i+1)])a.push(...q,s,0,0);return geo(a)}
+for(const s of[-1,1]){N(tur,starGeo(s,.43),[.91,.89,.85],[s*1.365,.78,-1.45],[0,s*.349,0]);
+N(tur,starGeo(s,.39),[.64,.16,.12],[s*1.373,.78,-1.453],[0,s*.349,0])}
 const bell=lathe([[0,0],[.13,0],[.13,.17],[.08,.27],[0,.3]],12),ring=lathe([[.08,-.03],[.14,-.03],[.14,.03],[.08,.03],[.08,-.03]],12);
 for(const x of[-1,1]){N(tur,cyl(.3,.98,20),P,[x*.68,.76,.8]);N(tur,bell,P,[x*.95,1.33,.6]);N(tur,cyl(.27,.05),P,[x*.74,1.35,-.5]);N(tur,box(.12,.1,.2),DK,[x*1.4,1.05,.2])}
 const mt=N(tur,null,null,[0,1.33,-1.95]);
