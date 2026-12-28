@@ -80,14 +80,18 @@ N(body,box(.95,.06,1.1),P,[x*.55,1.97,-3]);for(let i=0;i<7;i++)N(body,box(.8,.03
 for(let z=-3.5;z<3;z+=.42)N(body,cyl(.035,.04,6),P,[x*1.2,1.82,z],[0,0,H]);}
 // futómű
 const wheels=[],K=1.14,W=1.08;
+// Görgő flicker javítás: 4 cm-es homloklap-lépcsők, a görgők nem
+// érnek a lánctag belső síkjához, a hajtófogak két sorban a
+// vezetőfog két oldalán futnak. Darabszám és arány változatlan.
 function wheel(x,y,z,r,teeth){const w=N(body,null,null,[x,y,z]);wheels.push([w,r]);
-N(w,cyl(r,.42,22),P,[0,0,0],[0,0,H]);const s=Math.sign(x);
-if(r>.2){N(w,cyl(r*.72,.44,18),DK,[0,0,0],[0,0,H]);N(w,cyl(r*.6,.47),P,[0,0,0],[0,0,H]);N(w,cyl(r*.22,.58,10),ST,[0,0,0],[0,0,H]);
-for(let i=0;i<6;i++){const a=i*1.047;N(w,box(.05,.07,.07),ST,[s*.25,Math.cos(a)*r*.42,Math.sin(a)*r*.42])}}
-if(teeth)for(let i=0;i<14;i++){const a=i*.4488;N(w,box(.4,.11,.07),ST,[0,Math.cos(a)*r,Math.sin(a)*r],[a,0,0])}}
+N(w,cyl(r,.38,22),P,[0,0,0],[0,0,H]);const s=Math.sign(x);
+if(r>.2){N(w,cyl(r*.72,.46,18),DK,[0,0,0],[0,0,H]);N(w,cyl(r*.6,.54),P,[0,0,0],[0,0,H]);N(w,cyl(r*.22,.64,10),ST,[0,0,0],[0,0,H]);
+for(let i=0;i<6;i++){const a=i*1.047;N(w,box(.06,.07,.07),ST,[s*.29,Math.cos(a)*r*.42,Math.sin(a)*r*.42])}}
+else N(w,cyl(r*.45,.5,10),ST,[0,0,0],[0,0,H]);
+if(teeth)for(let i=0;i<14;i++){const a=i*.4488;for(const dx of[-.12,.12])N(w,box(.08,.07,.06),ST,[dx,Math.cos(a)*(r-.015),Math.sin(a)*(r-.015)],[a,0,0])}}
 const path=[];
-for(const x of[-1.65,1.65]){for(let i=0;i<7;i++)wheel(x,.51,(-2.7+i*.9)*K,.42);
-wheel(x,.86,3.55*K,.38);wheel(x,.9,-3.5*K,.38,1);for(const z of[-2.1,-.55,1,2.45])wheel(x,1.11,z*K,.14)}
+for(const x of[-1.65,1.65]){for(let i=0;i<7;i++)wheel(x,.52,(-2.7+i*.9)*K,.395);
+wheel(x,.86,3.55*K,.36);wheel(x,.9,-3.5*K,.36,1);for(const z of[-2.1,-.55,1,2.45])wheel(x,1.09,z*K,.125)}
 path.push([-2.7*K,.05],[2.7*K,.05]);
 const arc=(z,y,r,a,b)=>{for(let i=0;i<=10;i++){const t=(a+(b-a)*i/10)*Math.PI/180;path.push([z+r*Math.cos(t),y+r*Math.sin(t)])}};
 arc(3.55*K,.86,.43,-65,90);
@@ -96,8 +100,8 @@ for(const p of sup)p[0]*=K;
 for(let j=1;j<sup.length;j++)for(let i=1;i<=6;i++){const t=i/6,a=sup[j-1],b=sup[j];path.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-.05*Math.sin(Math.PI*t)])}
 arc(-3.5*K,.9,.43,90,245);path.push(path[0]);
 const lut=[0];for(let i=1;i<path.length;i++)lut[i]=lut[i-1]+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);
-const L=lut.at(-1),nl=Math.round(L/.19),lg=box(.78,.09,.205),tg=box(.08,.13,.07),links=[];
-for(const x of[-1.65,1.65])for(let i=0;i<nl;i++){const l=N(body,lg,ST,[x,0,0]);N(l,tg,DK,[0,.08,0]);links.push([l,i*L/nl])}
+const L=lut.at(-1),nl=Math.round(L/.19),lg=box(.78,.09,.205),tg=box(.08,.03,.07),links=[]; // alacsony vezetőfog, nem vág a görgőkbe
+for(const x of[-1.65,1.65])for(let i=0;i<nl;i++){const l=N(body,lg,ST,[x,0,0]);N(l,tg,DK,[0,.048,0]);links.push([l,i*L/nl])}
 function track(o){for(const[l,s0]of links){const s=((s0+o)%L+L)%L;let i=1;while(lut[i]<s)i++;const a=path[i-1],b=path[i],t=(s-lut[i-1])/(lut[i]-lut[i-1]||1);
 l.p[1]=a[1]+(b[1]-a[1])*t;l.p[2]=a[0]+(b[0]-a[0])*t;l.r[0]=-Math.atan2(b[1]-a[1],b[0]-a[0])}}
 // torony (referencia szerint)
