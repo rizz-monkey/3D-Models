@@ -13,7 +13,7 @@ button{width:100%;margin-top:8px;padding:9px;background:#8a3b25;color:#e6e1cf;bo
 <label>Festés<select id="paint"><option value="4">Olíva</option><option value="0">4BO zöld</option><option value="1">Téli meszelés</option><option value="2">Háromszínű álca</option><option value="3">6K barna</option></select></label>
 <label>Felület<select id="surf"><option value="0">Sima</option><option value="1">Érdes hengerelt acél</option></select></label>
 <label>Torony<input id="yaw" type="range" min="-180" max="180" value="0"></label>
-<label>Ágyú emelés<input id="el" type="range" min="-5" max="20" value="0"></label>
+<label>Ágyú emelés: <span id="elv">0°</span><input id="el" type="range" min="-5" max="20" value="0"></label>
 <label>Sebesség: <span id="kv">0</span> km/h<input id="spd" type="range" min="0" max="30" value="0"></label>
 <button id="fire">TŰZ!</button></details>
 <script>
@@ -169,7 +169,7 @@ let pt=performance.now();
 function frame(now){const dt=Math.max(0,Math.min(.05,(now-pt)/1000));pt=now;
 const v=$('spd').value/3.6;$('kv').textContent=$('spd').value;
 off+=v*dt;track(-off);for(const[w,r]of wheels)w.r[0]=off/r;
-tur.r[1]=$('yaw').value*Math.PI/180;gun.r[0]=-$('el').value*Math.PI/180;
+tur.r[1]=$('yaw').value*Math.PI/180;gun.r[0]=-$('el').value*Math.PI/180;$('elv').textContent=($('el').value>0?'+':'')+$('el').value+'°';
 ft-=dt;rec*=Math.exp(-dt*3.5);slide.p[2]=-rec;kick*=Math.exp(-dt*3);
 const wob=Math.sin((1.2-ft)*11)*kick*.035;body.r[0]=-wob*Math.cos(tur.r[1]);body.r[2]=wob*Math.sin(tur.r[1]);body.p[1]=v?Math.sin(now*.02)*.008:0;
 ex+=dt;if(ex>(v?.07:.25)){ex=0;if(v)for(const x of[-.55,.55])puff([x,1.8,-4.7],[rnd(.3),.5,-1-v*.3],.12,1.2,[.25,.25,.25]);
