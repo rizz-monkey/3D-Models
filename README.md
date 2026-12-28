@@ -2,7 +2,7 @@
 
 A collection of self-contained single-file HTML 3D models. Each model is 100% offline and portable: no external scripts, no CDN, no network requests. Just open the HTML file in any browser.
 
-**Models in the collection: 30**
+**Models in the collection: 31**
 
 ## Download all models (zip)
 
@@ -44,3 +44,4 @@ The zip is rebuilt and the release is updated automatically by GitHub Actions on
 | KV-4 | [KV-4.html](KV-4.html) |
 | Matilda | [Matilda.html](Matilda.html) |
 | 8,8 cm Pak 43 | [Pak-43.html](Pak-43.html) |
+| 12,8 cm Pak 44 | [Pak-44.html](Pak-44.html) |
