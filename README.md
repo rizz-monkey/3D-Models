@@ -2,7 +2,7 @@
 
 A collection of self-contained single-file HTML 3D models. Each model is 100% offline and portable: no external scripts, no CDN, no network requests. Just open the HTML file in any browser.
 
-**Models in the collection: 28**
+**Models in the collection: 29**
 
 ## Download all models (zip)
 
@@ -41,4 +41,5 @@ The zip is rebuilt and the release is updated automatically by GitHub Actions on
 | T-34 | [T-34.html](T-34.html) |
 | T26E4 Super Pershing | [T26E4-Super-Pershing.html](T26E4-Super-Pershing.html) |
 | M4A3E8 Sherman | [M4A3E8-Sherman.html](M4A3E8-Sherman.html) |
-| KV-4 (107 mm ZiS-24) | [KV-4.html](KV-4.html) |
+| KV-4 | [KV-4.html](KV-4.html) |
+| Matilda | [Matilda.html](Matilda.html) |
