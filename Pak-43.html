@@ -244,7 +244,7 @@ function noiseTex(base,n,sp){const c=document.createElement('canvas');c.width=c.
 const wear=noiseTex('#e4e4e4',5000,.11),groundTex=noiseTex('#5b7232',9000,.14);
 const Mat=(col,m=.35,r=.55,tex=wear,ext={})=>({color:hex2rgb(col),metal:m,rough:r,tex,alpha:1,unlit:0,additive:0,fog:1,twoSide:0,uvOff:[0,0],...ext});
 const paint=Mat('#53595b'),dark=Mat('#2b2c29',.6,.5),steel=Mat('#8d9092',.85,.3),brass=Mat('#b08a42',.8,.35),
-  leather=Mat('#4a2f1f',0,.8),white=Mat('#e8e4d6',0,.7),bore=Mat('#050505',0,1,null,{unlit:1});
+  leather=Mat('#4a2f1f',0,.8),white=Mat('#e8e4d6',0,.7),bore=Mat('#34383a',.78,.38,wear,{twoSide:1}),rifling=Mat('#5a6062',.82,.30,wear,{twoSide:1});
 
 function uploadGeo(pos,norm,uv){
   const makeBuf=(arr,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return{b,sz}};
@@ -507,7 +507,7 @@ for(const s of[-1,1]){
 
 // Hosszú 88 mm L/71 cső, üreges furattal
 const bar=node(elev);
-const prof=[[0,-.58],[.175,-.58],[.175,-.18],[.158,-.10],[.150,1.05],[.132,1.12],[.124,2.45],[.136,2.48],[.136,2.58],[.108,2.62],[.092,4.05],[.098,4.08],[.098,4.15],[.086,4.18],[.076,5.18],[.082,5.22],[.082,5.34],[.070,5.38],[.052,5.38]];
+const prof=[[.175,-.58],[.175,-.18],[.158,-.10],[.150,1.05],[.132,1.12],[.124,2.45],[.136,2.48],[.136,2.58],[.108,2.62],[.092,4.05],[.098,4.08],[.098,4.15],[.086,4.18],[.076,5.18],[.082,5.22],[.082,5.34],[.070,5.38],[.052,5.38]];
 add(bar,latheGeo(prof,42),paint).rot[2]=-Math.PI/2;
 // Kétkamrás csőszájfék: gyűrűk és felső/alsó hidak, oldalt valódi nyílások
 function brakeRing(x){
@@ -519,16 +519,56 @@ for(const s of[-1,1]){
   box(bar,.58,.045,.075,paint,5.72,s*.089,0);
   box(bar,.58,.075,.035,paint,5.72,0,s*.098);
 }
-// Sötét belső cső és perem, zárt sapka nélkül
-const boreTube=add(bar,cylGeo(.052,.052,.90,28,true),bore,5.59,0,0);boreTube.rot[2]=-Math.PI/2;boreTube.material={...bore,twoSide:1};
-add(bar,cylGeo(.052,.052,.02,28),bore,5.15,0,0).rot[2]=-Math.PI/2;
+// Valóban üreges furat és kamra egy folytonos belső felület: hátul a
+// 0,088 m sugarú töltőnyílás és kamra, előrefelé kúpos átmenettel a
+// 0,052 m sugarú huzagolt furatba, egészen a nyitott torkolatig. Nincs
+// fekete rúd, tömör sapka vagy festett kör sem elöl, sem hátul.
+const boreWall=add(bar,latheGeo([[.088,-1.00],[.088,-.42],[.052,-.30],[.052,6.02],[.082,6.02]],56),bore);
+boreWall.rot[2]=-Math.PI/2;
 add(bar,torusGeo(.068,.018,32,8),paint,6.04,0,0).rot[1]=Math.PI/2;
-// Félautomata függőleges ékzár, töltőtálca
-box(bar,.42,.42,.42,dark,-.72,0,0);box(bar,.18,.28,.50,steel,-.78,0,.02);
-cyl(bar,.10,.018,brass,-.91,0,0,'x');cyl(bar,.062,.022,dark,-.92,0,0,'x');
-rod(bar,[-.76,.05,.27],[-.58,.27,.32],.022,steel);cyl(bar,.036,.09,leather,-.58,.27,.33,'z');
-box(elev,.82,.025,.22,steel,-1.34,-.16,0);
-for(const s of[-1,1])box(elev,.82,.075,.02,paint,-1.34,-.12,s*.115);
+// Finom huzagolási bordák a furat elülső részén, a belső falba ágyazva.
+for(let i=0;i<20;i++)for(let j=0;j<6;j++){
+  const a=i/20*6.283185+j*.055,x=5.56+j*.078;
+  const rib=box(bar,.088,.005,.010,rifling,x,Math.cos(a)*.0495,Math.sin(a)*.0495);
+  rib.rot[0]=-a;
+}
+// Félautomata csúszó ékzár nyitott töltőnyílással, a Pak 44 kész
+// megoldása szerint. A závárzatház nem tömör kocka: felső és alsó
+// gerenda, oldalpofák és hátsó keret fogják közre a 0,20 x 0,20 m-es
+// nyílást, mögötte a kamra ürege folytonosan megy át a huzagolt
+// furatba. Az ék oldalra csúszik: nyugalomban nyitva áll, töltésre
+// kész állapotban, lövés előtt bezár, lövés után kinyit, és a hüvely
+// a nyíláson át vetődik ki.
+const breech=node(bar);
+// Kamrahüvely: üreges cső, belső fala a boreWall kamrarésze.
+const chamberSleeve=add(breech,latheGeo([[.088,-.98],[.175,-.98],[.175,-.50],[.088,-.50],[.088,-.98]],48),dark);
+chamberSleeve.rot[2]=-Math.PI/2;
+// Hátsó peremgyűrű a töltőnyílás körül.
+const breechRim=add(breech,latheGeo([[.088,-1.02],[.170,-1.02],[.180,-.94],[.088,-.94],[.088,-1.02]],48),steel);
+breechRim.rot[2]=-Math.PI/2;
+// Házkeret: felső és alsó gerenda, bal oldalpofa teljes, jobb oldalpofa
+// az ék csúszónyílásával megszakítva.
+box(breech,.52,.13,.46,dark,-.76,.165,0);
+box(breech,.52,.13,.46,dark,-.76,-.165,0);
+box(breech,.52,.20,.13,dark,-.76,0,-.165);
+box(breech,.28,.20,.13,dark,-.64,0,.165);
+box(breech,.04,.20,.13,dark,-1.00,0,.165);
+// Hátsó keretlapok a nyílás körül, közös éllel a gerendákhoz illesztve.
+box(breech,.05,.13,.46,steel,-1.005,.165,0);
+box(breech,.05,.13,.46,steel,-1.005,-.165,0);
+box(breech,.05,.20,.13,steel,-1.005,0,-.165);
+box(breech,.05,.20,.13,steel,-1.005,0,.165);
+// Csúszó ék: zárva a nyílást fedi, nyitva oldalra áll ki a házból.
+const breechWedge=node(breech);
+box(breechWedge,.16,.24,.36,steel,-.88,0,0);
+box(breechWedge,.035,.19,.27,dark,-.978,0,0);
+cyl(breechWedge,.060,.035,brass,-1.005,0,0,'x');
+rod(breechWedge,[-.90,.08,.18],[-.72,.28,.24],.022,steel);
+cyl(breechWedge,.038,.10,leather,-.72,.28,.25,'z');
+breechWedge.pos[2]=.30;
+// Töltőtálca a hátsó keret mögött, szabad nyílással.
+box(elev,.70,.025,.22,steel,-1.45,-.16,0);
+for(const s of[-1,1])box(elev,.70,.075,.02,paint,-1.45,-.12,s*.115);
 
 // Levett Sd.Ah. 204 futóművek tűzállásban a forgási fesztávolságon kívül, szállításban a gerenda alatt
 function bogie(){
@@ -584,7 +624,9 @@ box(null,.78,.16,.62,leather,-3.10,.08,-1.36);
 const cases=[];
 function eject(){
   const o=add(null,caseGeo,caseMat);
-  const wp=M4.mulVec4(bar.world,[-1.15,0,0,1]);
+  // A hüvely alapja a nyitott töltőnyílásban indul, teste a kamrában
+  // van, így a kivetés a nyíláson át történik, nem tömör testen keresztül.
+  const wp=M4.mulVec4(bar.world,[-.98,0,0,1]);
   wp[1]=Math.max(.22,wp[1]);o.pos=wp;
   const cy=Math.cos(trav.rot[1]),sy=Math.sin(trav.rot[1]);
   const bx=-cy,bz=sy,sx=-bz,sz=bx,rv=(Math.random()-.5)*.8;
@@ -622,8 +664,15 @@ function puff(p,v,col,size,life,grow,op){
 }
 
 const $=id=>document.getElementById(id);let shot=9,flPos=[0,0,0],flInt=0;
+const clamp01=x=>Math.min(1,Math.max(0,x));
+const smooth=(a,b,x)=>{const t=clamp01((x-a)/(b-a));return t*t*(3-2*t)};
 $('f').onclick=()=>{
-  if(shot<1.5)return;shot=0;
+  if(travel||shot<1.5)return;
+  // Az ék nyugalomban nyitva áll. Lövéskor előbb bezár (shot -0,35..0),
+  // a torkolattűz és hátrasiklás csak zárt éknél indul.
+  shot=-.35;
+  setTimeout(()=>{
+    if(shot<0||shot>.2)return;
   const p=M4.mulVec4(bar.world,[6.28,0,0,1]);
   const d=V3.norm(M4.mulVec4(bar.world,[1,0,0,0]));
   for(let i=0;i<36;i++){
@@ -637,18 +686,20 @@ $('f').onclick=()=>{
     const sp=(1.6+Math.random()*4.2)*low;
     puff(o,[Math.cos(a)*sp,.3+Math.random()*1.1*low,Math.sin(a)*sp],i%2?'#a8946c':'#8c7a57',.8+Math.random(),2.5+Math.random()*2,1.6,.4);
   }
+  },350);
 };
 $('s').onclick=()=>{shield.vis=!shield.vis;$('s').textContent=shield.vis?'Pajzs elrejtése':'Pajzs megjelenítése'};
 $('c').onchange=e=>{paint.color=hex2rgb(e.target.value)};
 $('surf').onchange=e=>{paint.rough=+$('surf').value};
-$('mode').onclick=()=>{travel=!travel;$('mode').textContent=travel?'Tűzállás':'Szállítási helyzet';if(travel)$('t').value=0};
+$('mode').onclick=()=>{travel=!travel;$('mode').textContent=travel?'Tűzállás':'Szállítási helyzet';if(travel){$('t').value=0;$('e').value=0}$('e').disabled=travel;$('t').disabled=travel;$('f').disabled=travel};
 const qp=new URLSearchParams(location.search);
 if(qp.has('elev'))$('e').value=qp.get('elev');
 if(qp.has('trav'))$('t').value=qp.get('trav');
 if(qp.get('panel')==='0')$('p').style.display='none';
 if(qp.get('fire')==='1')setTimeout(()=>$('f').click(),300);
-if(qp.get('travel')==='1'){travel=true;travelK=1;$('mode').textContent='Tűzállás';placeBogies()}
-window.__pak={fire:()=>$('f').click(),set:(e,t)=>{$('e').value=e;$('t').value=t},mode:()=>$('mode').click()};
+if(qp.has('shot'))shot=+qp.get('shot');
+if(qp.get('travel')==='1'){travel=true;travelK=1;$('mode').textContent='Tűzállás';$('e').value=0;$('t').value=0;$('e').disabled=true;$('t').disabled=true;$('f').disabled=true;placeBogies()}
+window.__pak={fire:()=>$('f').click(),set:(e,t)=>{$('e').value=e;$('t').value=t},mode:()=>$('mode').click(),state:()=>({travel,travelK,shot,breechWedgeZ:breechWedge.pos[2],ejectedCases:cases.length,elevSlider:+$('e').value,travSlider:+$('t').value,elevDisabled:$('e').disabled,travDisabled:$('t').disabled,bogies:bogies.map(g=>g.pos.slice())})};
 
 // ---- Kamera ----
 let th=.82,ph=1.22,dist=innerWidth<innerHeight?12.5:13.5,last=-1e9;
@@ -716,10 +767,13 @@ elev.rot[2]=0;
 function frame(now){
   const dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;
   const was=shot;shot+=dt;
-  if(was<.32&&shot>=.32)eject();
+  if(was<.36&&shot>=.36)eject();
+  // Ékmozgás: lövés előtt bezár, lövés után kinyit és nyitva marad.
+  const breechOpen=shot<0?1-smooth(-.35,-.05,shot):smooth(.18,.38,shot);
+  breechWedge.pos[2]=.30*breechOpen;
   fall(dt);
 
-  if(travel)$('t').value=0; // szállítási helyzetben oldalirányzás rögzítve
+  if(travel){$('t').value=0;$('e').value=0} // szállítási helyzetben oldalirányzás és emelés rögzítve
   const ev=+$('e').value,tv=+$('t').value,k=Math.min(1,dt*5);
   $('el').textContent=`Ágyú emelés: ${ev}°`;$('tl').textContent=`Oldalirányzás: ${tv}°`;travelK+=((travel?1:0)-travelK)*Math.min(1,dt*3);placeBogies();
   elev.rot[2]+=(ev*Math.PI/180-elev.rot[2])*k;
@@ -727,8 +781,8 @@ function frame(now){
 
   // Nagy sebességű hátrasiklás (90°-on rövidítve, hogy a závárzat ne ütközzön a talajba!)
   const A=.82-.30*Math.max(0,Math.sin(elev.rot[2]));
-  bar.pos[0]=shot<.08?-A*shot/.08:shot<1.45?-A*(1-(shot-.08)/1.37)**2:0;
-  flash.vis=shot<.09;
+  bar.pos[0]=shot<0?0:shot<.08?-A*shot/.08:shot<1.45?-A*(1-(shot-.08)/1.37)**2:0;
+  flash.vis=shot>=0&&shot<.09;
   if(flash.vis){const s=.9+Math.random()*.3;flash.scale=[s,s,s]}
   flInt=flash.vis?6.5*(1-shot/.09):0;
 
@@ -743,9 +797,10 @@ function frame(now){
 
   if(!pts.size&&now-last>2000)th+=dt*.18;
   const asp=cv.width/cv.height,fov=asp<1?2*Math.atan(.48/asp)*180/Math.PI:40,ly=asp<1?1.0:1.2;
-  const q=Math.max(0,1-shot/.45)*.09;
-  const eye=[.6+dist*Math.sin(ph)*Math.cos(th)+(Math.random()-.5)*q,ly+dist*Math.cos(ph)+(Math.random()-.5)*q,dist*Math.sin(ph)*Math.sin(th)];
-  const VP=M4.mul(new Float32Array(16),M4.persp(fov,asp,.1,200),M4.lookAt(eye,[.6,ly,0],[0,1,0]));
+  const q=shot<0?0:Math.max(0,1-shot/.45)*.09;
+  const tx=qp.has('tx')?+qp.get('tx'):.6,ty=qp.has('ty')?+qp.get('ty'):ly,tz=qp.has('tz')?+qp.get('tz'):0;
+  const eye=[tx+dist*Math.sin(ph)*Math.cos(th)+(Math.random()-.5)*q,ty+dist*Math.cos(ph)+(Math.random()-.5)*q,tz+dist*Math.sin(ph)*Math.sin(th)];
+  const VP=M4.mul(new Float32Array(16),M4.persp(fov,asp,.1,200),M4.lookAt(eye,[tx,ty,tz],[0,1,0]));
 
   for(const n of sceneNodes)updateGraph(n,null,true);
   for(const n of puffList)updateGraph(n,null,true);
