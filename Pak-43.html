@@ -530,7 +530,7 @@ rod(bar,[-.76,.05,.27],[-.58,.27,.32],.022,steel);cyl(bar,.036,.09,leather,-.58,
 box(elev,.82,.025,.22,steel,-1.34,-.16,0);
 for(const s of[-1,1])box(elev,.82,.075,.02,paint,-1.34,-.12,s*.115);
 
-// Levett Sd.Ah. 204 futóművek tűzállásban oldalt, szállításban a gerenda alatt
+// Levett Sd.Ah. 204 futóművek tűzállásban a forgási fesztávolságon kívül, szállításban a gerenda alatt
 function bogie(){
   const g=node(null);
   box(g,.34,.18,1.72,paint,0,.58,0);
@@ -548,7 +548,12 @@ function bogie(){
   return g;
 }
 const bogies=[bogie(),bogie()];
-const bogieFire=[{p:[-2.05,0,-1.82],r:.16},{p:[2.10,0,1.82],r:-.12}];
+/* Tűzállásban a futóművek a löveg teljes forgási fesztávolságán
+   kívül állnak: középpontjuk a jobb és bal oldalon, 7,4 m-re van a forgás-
+   középponttól, a csőtorkolat 6,04 m-es sugara és a futómű
+   kiterjedése együtt sem éri el őket 360 fokos forgatásnál,
+   -8/+40 fok emelés mellett sem. */
+const bogieFire=[{p:[0,0,-7.40],r:.16},{p:[0,0,7.40],r:-.12}]; /* jobb és bal oldal, nem előre/hátra */
 const bogieTravel=[{p:[-2.05,-.02,0],r:0},{p:[2.05,-.02,0],r:0}];
 let travel=false,travelK=0;
 function placeBogies(){
