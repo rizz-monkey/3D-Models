@@ -1,18 +1,18 @@
-# 3D Models
+# 3D-Models
 
-A collection of self-contained single-file HTML 3D models. Each model is 100% offline and portable: no external scripts, no CDN, no network requests. Just open the HTML file in any browser.
+Önálló, egyfájlos HTML 3D modellek gyűjteménye. Minden modell 100 százalékban offline és hordozható: nincsenek külső scriptek, nincs CDN, nincs hálózati kérés. Csak nyisd meg a HTML fájlt bármelyik böngészőben.
 
-**Models in the collection: 31**
+**Modellek a gyűjteményben: 31**
 
-## Download all models (zip)
+## Az összes modell letöltése (zip)
 
-Always fresh zip package with all models plus this README:
+Mindig friss zip csomag az összes modellel és ezzel a README fájllal:
 
-**[Download 3d-models.zip](https://github.com/robot2006/3d-models/releases/download/latest/3d-models.zip)**
+**[3D-Models.zip letöltése](https://github.com/robot2006/3D-Models/releases/download/latest/3D-Models.zip)**
 
-The zip is rebuilt and the release is updated automatically by GitHub Actions on every push to main, so it always contains the current models.
+A zip minden main ágra történő feltöltéskor automatikusan újraépül GitHub Actions segítségével, és a release is frissül, így mindig az aktuális modelleket tartalmazza.
 
-| Model | File |
+| Modell | Fájl |
 |---|---|
 | Pz.Kpfw. VIII Maus | [Maus.html](Maus.html) |
 | 12,8 cm Flakzwilling 40 | [Flak-Zwilling.html](Flak-Zwilling.html) |
