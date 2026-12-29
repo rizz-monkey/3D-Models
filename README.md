@@ -8,7 +8,7 @@
 
 Mindig friss zip csomag az összes modellel és ezzel a README fájllal:
 
-**[3D-Models.zip letöltése](https://github.com/robot2006/3D-Models/releases/download/latest/3D-Models.zip)**
+**[3D-Models.zip letöltése](https://github.com/rizz-monkey/3D-Models/releases/download/latest/3D-Models.zip)**
 
 A zip minden main ágra történő feltöltéskor automatikusan újraépül GitHub Actions segítségével, és a release is frissül, így mindig az aktuális modelleket tartalmazza.
 
